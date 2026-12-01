@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pon tu granito de amor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:ital,wght@0,400;0,700;0,900;1,700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE: cálida, alegre y cercana; una invitación navideña para donar.
+  IDEA: un regalo que se abre y adentro trae la invitación.
+  PICTURE: caja de regalo (portada) y árbol al que cada quien le cuelga su "granito".
+  COLOUR and TYPE: rojo navideño, dorado, verde pino y blanco nieve; Dancing Script + Nunito.
+  LAYOUT: portada a pantalla completa → invitación en una columna con árbol, datos y botones.
+*/
+
+/* ===== Variables de color (iguales en tema claro y oscuro: es una pieza de temporada) ===== */
+:root{color-scheme:light dark;--rojo:#B3122E;--rojo-osc:#7E0C20;--rojo-vivo:#E8394B;--oro:#F5C451;--oro-claro:#FFE29A;--pino:#1F8A42;--crema:#FFF8EC;--tinta:#3A0A12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--rojo);color:#fff;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--oro-claro);outline-offset:3px}
+
+/* ===== Nieve: canvas fijo detrás de todo ===== */
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* ===== Guirnalda de luces fija arriba; los bombillos titilan ===== */
+.luces{position:fixed;top:0;left:0;width:100%;height:70px;z-index:3;pointer-events:none}
+.bombillo{animation:titilar 1.6s ease-in-out infinite}
+.bombillo:nth-of-type(2n){animation-delay:.5s}.bombillo:nth-of-type(3n){animation-delay:1s}
+@keyframes titilar{50%{opacity:.35}}
+
+/* ===== PORTADA: el regalo que se abre ===== */
+.portada{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:90px 20px 40px;text-align:center}
+.portada h1{font:700 clamp(40px,9vw,64px)/1.05 'Dancing Script',cursive;color:var(--oro);margin:0;text-wrap:balance}
+.portada p{margin:0;color:var(--oro-claro);font-weight:700}
+.regalo{background:none;border:0;padding:0;width:min(260px,64vw);aspect-ratio:1;animation:latir 2s ease-in-out infinite}
+.regalo svg{width:100%;height:100%;overflow:visible}
+@keyframes latir{50%{transform:scale(1.05) rotate(-2deg)}}
+.tapa{transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+.abierto .tapa{transform:translate(0,-140px) rotate(-18deg);opacity:0}
+.abierto .regalo{animation:none;transform:scale(.9);opacity:0;transition:opacity .6s .4s,transform .6s .4s}
+.portada.oculta{display:none}
+
+/* ===== INVITACIÓN (aparece al abrir el regalo) ===== */
+.invitacion{position:relative;z-index:2;display:none;max-width:760px;margin:0 auto;padding:96px 20px 0}
+.invitacion.visible{display:block;animation:aparecer .8s ease-out both}
+@keyframes aparecer{from{opacity:0;transform:translateY(30px)}}
+.eyebrow{text-align:center;font:600 14px Poppins,sans-serif;letter-spacing:.14em;color:var(--oro-claro);margin:0 0 6px}
+.titular{text-align:center;margin:0 0 22px}
+.titular .script{display:block;font:700 clamp(52px,12vw,96px)/1 'Dancing Script',cursive;color:var(--oro)}
+.titular .fuerte{display:block;font:900 clamp(30px,6.4vw,48px)/1.08 Nunito,sans-serif;text-wrap:balance}
+.titular .fuerte span{color:var(--oro)}
+
+/* Árbol + texto: dos columnas en pantalla ancha, apilado en celular */
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.texto p{margin:0 0 14px;font-size:18px}
+.texto .cierre{font-style:italic;font-weight:700;color:var(--oro-claro);font-size:19px}
+.arbol-box{text-align:center}
+.arbol-box svg{width:100%;max-width:340px;height:auto}
+.contador{margin:6px 0 10px;font-weight:700;color:var(--oro-claro);min-height:1.5em}
+.adorno{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}}
+.estrella-brillo{transition:opacity .6s}
+.arbol-lleno .estrella-brillo{opacity:.55;animation:titilar 1.2s infinite}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;font-weight:900;text-decoration:none}
+.btn-oro{background:var(--oro);color:var(--tinta)}
+.btn-oro:hover{background:var(--oro-claro)}
+.btn-blanco{background:#fff;color:var(--rojo)}
+.btn-blanco:hover{background:var(--crema)}
+.btn-linea{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffffaa}
+.btn-linea:hover{box-shadow:inset 0 0 0 2px #fff}
+
+/* Tarjeta de datos tipo etiqueta de regalo */
+.tarjeta{position:relative;margin:48px 0 0;background:var(--crema);color:var(--tinta);border-radius:28px;padding:44px clamp(20px,4vw,36px) 28px}
+.tarjeta .mono{position:absolute;left:50%;top:-30px;width:120px;margin-left:-60px}
+.tarjeta h2{margin:0 0 18px;text-align:center;font:900 26px/1.1 Nunito,sans-serif;color:var(--rojo)}
+.datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.dato{display:flex;gap:14px;align-items:flex-start}
+.dato svg{flex:none;width:36px;height:36px}
+.dato small{display:block;font:700 13px Poppins,sans-serif;letter-spacing:.08em;color:#C21F33}
+.dato b{display:block;font-size:19px;line-height:1.3}
+.cuenta{margin:22px 0 0;padding:14px;border-radius:18px;background:#fff;text-align:center}
+.cuenta .num{display:flex;justify-content:center;gap:clamp(10px,3vw,22px)}
+.cuenta .num div{min-width:64px}
+.cuenta .num b{display:block;font:900 clamp(30px,7vw,42px)/1 Nunito,sans-serif;color:var(--rojo);font-variant-numeric:tabular-nums}
+.cuenta .num span{font-size:13px;font-weight:700}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.acciones .btn-linea{color:var(--rojo);box-shadow:inset 0 0 0 2px var(--rojo)}
+.aviso{text-align:center;font-weight:700;color:var(--pino);min-height:1.5em;margin:10px 0 0}
+
+/* Pie con nieve acumulada */
+.pie{position:relative;z-index:2;margin-top:56px;text-align:center}
+.pie svg{display:block;width:100%;height:80px}
+.pie .suelo{background:#fff;padding:4px 20px 34px;color:var(--rojo)}
+.pie .hashtag{font:900 clamp(26px,6vw,36px)/1.1 Nunito,sans-serif;margin:0}
+.pie p{margin:4px 0 0;font:600 15px Poppins,sans-serif;color:var(--rojo-osc)}
+
+@media(max-width:600px){
+  .cuerpo{grid-template-columns:minmax(0,1fr)}
+  .arbol-box{order:-1}
+  .datos{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Nieve que cae (dibujada por script) -->
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<!-- Guirnalda de luces: se genera en el script para no repetir 12 bombillos a mano -->
+<svg class="luces" id="luces" viewBox="0 0 1080 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada" id="portada">
+  <p>Tienes una invitación especial</p>
+  <button class="regalo" id="btnRegalo" aria-label="Abrir el regalo para ver la invitación">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <!-- caja -->
+      <rect x="30" y="86" width="140" height="104" rx="8" fill="#fff"/>
+      <rect x="92" y="86" width="16" height="104" fill="#E8394B"/>
+      <rect x="30" y="86" width="140" height="14" fill="#0000001a"/>
+      <!-- tapa con moño (es lo que sale volando) -->
+      <g class="tapa">
+        <rect x="20" y="64" width="160" height="30" rx="6" fill="#fff"/>
+        <rect x="92" y="64" width="16" height="30" fill="#E8394B"/>
+        <path d="M100 62 C78 30 46 36 56 58 C62 70 86 66 100 62 Z" fill="#E8394B"/>
+        <path d="M100 62 C122 30 154 36 144 58 C138 70 114 66 100 62 Z" fill="#E8394B"/>
+        <circle cx="100" cy="62" r="9" fill="#C21F33"/>
+      </g>
+    </svg>
+  </button>
+  <h1>¡Ábrelo!</h1>
+  <p>Toca el regalo</p>
+</section>
+
+<!-- ============ INVITACIÓN ============ -->
+<main class="invitacion" id="invitacion" aria-live="polite">
+  <p class="eyebrow">Campaña de Navidad 2026</p>
+  <h2 class="titular">
+    <span class="script">Esta Navidad,</span>
+    <span class="fuerte">pon tu granito <span>de amor</span></span>
+  </h2>
+
+  <div class="cuerpo">
+    <div class="texto">
+      <p>Hay niños que este año no esperan nada debajo del árbol. <b>Juntos podemos cambiar eso.</b></p>
+      <p>Un juguete nuevo, un detalle o lo que nazca de tu corazón se convierte en la sonrisa de un niño.</p>
+      <p class="cierre">Ningún granito es pequeño cuando lo ponemos entre todos.</p>
+    </div>
+
+    <!-- Árbol interactivo: cada clic en el botón cuelga un adorno -->
+    <div class="arbol-box">
+      <svg id="arbol" viewBox="0 0 400 440" role="img" aria-label="Árbol de Navidad al que se le van colgando adornos">
+        <circle class="estrella-brillo" cx="200" cy="40" r="46" fill="#F5C451" opacity=".2"/>
+        <path d="M200 58 L282 168 L118 168 Z" fill="#2E9E4F"/>
+        <path d="M200 112 L314 258 L86 258 Z" fill="#1F8A42"/>
+        <path d="M200 186 L346 344 L54 344 Z" fill="#17733A"/>
+        <path d="M128 168 L272 168 L262 180 L138 180 Z" fill="#145F30"/>
+        <path d="M96 258 L304 258 L292 272 L108 272 Z" fill="#11552B"/>
+        <g fill="none" stroke="#F5C451" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round">
+          <path d="M150 140 Q205 168 262 132"/><path d="M116 226 Q200 266 292 216"/><path d="M84 310 Q200 356 320 300"/>
+        </g>
+        <rect x="182" y="344" width="36" height="26" fill="#7A4A26"/>
+        <path d="M200 10 L210 32 L234 34 L216 50 L222 74 L200 61 L178 74 L184 50 L166 34 L190 32 Z" fill="#F5C451"/>
+        <!-- regalos al pie del árbol -->
+        <rect x="58" y="362" width="96" height="70" rx="5" fill="#fff"/><rect x="98" y="362" width="16" height="70" fill="#E8394B"/><rect x="58" y="388" width="96" height="14" fill="#E8394B"/>
+        <rect x="160" y="384" width="78" height="48" rx="5" fill="#F5C451"/><rect x="192" y="384" width="14" height="48" fill="#1F8A42"/>
+        <rect x="246" y="356" width="92" height="76" rx="5" fill="#1F8A42"/><rect x="285" y="356" width="14" height="76" fill="#F5C451"/><rect x="246" y="386" width="92" height="12" fill="#F5C451"/>
+        <!-- aquí el script agrega los adornos -->
+        <g id="adornos"></g>
+      </svg>
+      <p class="contador" id="contador">Cuelga tu granito en el árbol</p>
+      <button class="btn btn-oro" id="btnAdorno">Colgar mi granito</button>
+    </div>
+  </div>
+
+  <!-- Datos prácticos (se llenan desde el objeto DATOS del script) -->
+  <section class="tarjeta" aria-labelledby="tituloDatos">
+    <svg class="mono" viewBox="0 0 120 56" aria-hidden="true">
+      <path d="M60 30 C36 4 8 10 18 32 C24 44 46 38 60 30 Z" fill="#E8394B"/>
+      <path d="M60 30 C84 4 112 10 102 32 C96 44 74 38 60 30 Z" fill="#E8394B"/>
+      <path d="M54 32 L44 56 L56 50 Z M66 32 L76 56 L64 50 Z" fill="#C21F33"/>
+      <circle cx="60" cy="30" r="10" fill="#C21F33"/>
+    </svg>
+    <h2 id="tituloDatos">¿Cómo aportar?</h2>
+    <div class="datos">
+      <div class="dato">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C21F33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>
+        <div><small>Qué puedes aportar</small><b id="dQue"></b></div>
+      </div>
+      <div class="dato">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C21F33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <div><small>Fecha límite</small><b id="dFecha"></b></div>
+      </div>
+      <div class="dato">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C21F33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <div><small>Dónde entregarlo</small><b id="dDonde"></b></div>
+      </div>
+      <div class="dato">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C21F33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        <div><small>Responsable</small><b id="dResp"></b></div>
+      </div>
+    </div>
+
+    <!-- Cuenta regresiva hasta la fecha límite -->
+    <div class="cuenta" id="cuenta">
+      <div class="num">
+        <div><b id="cDias">--</b><span>días</span></div>
+        <div><b id="cHoras">--</b><span>horas</span></div>
+        <div><b id="cMin">--</b><span>minutos</span></div>
+      </div>
+      <span id="cTexto">para entregar tu aporte</span>
+    </div>
+
+    <div class="acciones">
+      <!-- aquí el script pone un botón de WhatsApp por cada responsable -->
+      <span id="whatsBtns" style="display:contents"></span>
+      <button class="btn btn-linea" id="btnCopiar">Copiar invitación</button>
+    </div>
+    <p class="aviso" id="aviso" role="status"></p>
+  </section>
+</main>
+
+<!-- Pie con nieve -->
+<footer class="pie" id="pie" hidden>
+  <svg viewBox="0 0 1080 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 50 C120 10 220 60 340 34 C460 8 560 56 700 30 C820 8 940 52 1080 24 L1080 80 L0 80 Z" fill="#fff"/>
+  </svg>
+  <div class="suelo">
+    <p class="hashtag">#UnGranitoDeAmor</p>
+    <p>Gracias por sumar tu granito</p>
+  </div>
+</footer>
+
+<script>
+{
+  /* =====================================================================
+     DATOS DE LA CAMPAÑA — edita solo esta parte cuando tengas la info.
+     - fechaLimite: formato AAAA-MM-DD (vacío = "Por definir", sin cuenta regresiva)
+     - contactos: una persona por línea; numero con indicativo 57, sin + ni espacios.
+       Por cada contacto se crea un botón "Escribir a ..." que abre WhatsApp.
+     ===================================================================== */
+  const DATOS = {
+    queAportar:  'Por definir (juguetes nuevos, dinero, ropa…)',
+    fechaLimite: '2026-12-15',
+    donde:       'Calle 20 # 20-30',
+    responsable: 'Lesly (311 431 5238) y Tito (320 721 8001)',
+    contactos: [
+      { nombre: 'Lesly', numero: '573114315238' },
+      { nombre: 'Tito',  numero: '573207218001' }
+    ]
+  };
+
+  /* ---------- Atajos ---------- */
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- 1. Llenar la tarjeta con los datos (textContent = seguro) ---------- */
+  $('dQue').textContent = DATOS.queAportar;
+  $('dDonde').textContent = DATOS.donde;
+  $('dResp').textContent = DATOS.responsable;
+  const fecha = DATOS.fechaLimite ? new Date(DATOS.fechaLimite + 'T23:59:59') : null;
+  $('dFecha').textContent = fecha
+    ? fecha.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })
+    : 'Por definir';
+
+  /* ---------- 2. Cuenta regresiva (se oculta si no hay fecha) ---------- */
+  function actualizarCuenta() {
+    if (!fecha) { $('cuenta').hidden = true; return; }
+    const ms = fecha - new Date();
+    if (ms <= 0) { $('cTexto').textContent = 'La recolección ya cerró. ¡Gracias a todos!'; return; }
+    $('cDias').textContent = Math.floor(ms / 864e5);
+    $('cHoras').textContent = Math.floor(ms / 36e5) % 24;
+    $('cMin').textContent = Math.floor(ms / 6e4) % 60;
+  }
+  actualizarCuenta();
+  setInterval(actualizarCuenta, 30000);
+
+  /* ---------- 3. Un botón de WhatsApp por cada responsable, con mensaje ya escrito ---------- */
+  const mensajeWhats = 'Hola, quiero poner mi granito de amor en la campaña de Navidad. ¿Cómo hago mi aporte?';
+  const cajaWhats = $('whatsBtns');
+  DATOS.contactos.forEach((c) => {
+    const a = document.createElement('a');
+    a.className = 'btn btn-oro';
+    a.href = 'https://wa.me/' + c.numero + '?text=' + encodeURIComponent(mensajeWhats);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Escribir a ' + c.nombre;   // textContent: el nombre nunca se interpreta como HTML
+    cajaWhats.appendChild(a);
+  });
+
+  /* ---------- 4. Copiar la invitación como texto para pegar en chats o correos ---------- */
+  $('btnCopiar').addEventListener('click', async () => {
+    const texto =
+      'Esta Navidad, pon tu granito de amor.\n' +
+      'Hay niños que este año no esperan nada debajo del árbol. Juntos podemos cambiar eso.\n\n' +
+      'Qué aportar: ' + DATOS.queAportar + '\n' +
+      'Fecha límite: ' + $('dFecha').textContent + '\n' +
+      'Dónde: ' + DATOS.donde + '\n' +
+      'Responsable: ' + DATOS.responsable + '\n\n#UnGranitoDeAmor';
+    try {
+      await navigator.clipboard.writeText(texto);
+      $('aviso').textContent = '¡Invitación copiada! Pégala donde quieras.';
+    } catch (err) {
+      $('aviso').textContent = 'No se pudo copiar automáticamente en este navegador.';
+    }
+  });
+
+  /* ---------- 5. Guirnalda de luces: 12 bombillos sobre una curva ondulada ---------- */
+  const colores = ['#F5C451', '#3DBE5C', '#7FD3F7', '#FFFFFF'];
+  const luces = $('luces');
+  const cable = document.createElementNS(NS, 'path');
+  cable.setAttribute('d', 'M0 20 Q135 60 270 20 T540 20 T810 20 T1080 20');
+  cable.setAttribute('fill', 'none'); cable.setAttribute('stroke', '#0E3B1E'); cable.setAttribute('stroke-width', '3');
+  luces.appendChild(cable);
+  for (let i = 0; i < 12; i++) {
+    const x = 45 + i * 90;
+    // altura aproximada de la curva en ese punto (onda que baja y sube)
+    const y = 20 + 20 * Math.sin((x / 270) * Math.PI) + 12;
+    const b = document.createElementNS(NS, 'ellipse');
+    b.setAttribute('class', 'bombillo');
+    b.setAttribute('cx', x); b.setAttribute('cy', y);
+    b.setAttribute('rx', 7); b.setAttribute('ry', 11);
+    b.setAttribute('fill', colores[i % 4]);
+    luces.appendChild(b);
+  }
+
+  /* ---------- 6. Árbol interactivo: cada clic cuelga un adorno en un espacio libre ---------- */
+  // Posiciones (x, y) dentro de los tres pisos del árbol
+  const espacios = [[176,118],[232,150],[200,96],[150,212],[244,196],[210,240],[128,240],[276,236],
+                    [120,296],[186,298],[270,282],[306,326],[232,326],[90,330],[160,330],[200,270]];
+  const coloresAdorno = ['#E8394B', '#F5C451', '#FFFFFF', '#7FD3F7', '#FF8FB1'];
+  let colgados = 0;
+
+  // Recupera cuántos adornos colgó este visitante antes (solo en su navegador; si falla, empieza en 0)
+  try { colgados = Math.min(+localStorage.getItem('granitos') || 0, espacios.length); } catch (e) {}
+
+  function dibujarAdorno(i, animar) {
+    const [x, y] = espacios[i];
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 9);
+    c.setAttribute('fill', coloresAdorno[i % coloresAdorno.length]);
+    if (animar) c.setAttribute('class', 'adorno');
+    $('adornos').appendChild(c);
+  }
+
+  function actualizarContador() {
+    if (colgados === 0) { $('contador').textContent = 'Cuelga tu granito en el árbol'; return; }
+    if (colgados >= espacios.length) {
+      $('contador').textContent = '¡Árbol lleno! Ahora llevemos esa alegría a los niños.';
+      $('arbol').classList.add('arbol-lleno');
+      $('btnAdorno').textContent = 'Volver a decorar';
+      return;
+    }
+    $('contador').textContent = colgados === 1 ? '¡Gracias! Ya pusiste tu primer granito' : colgados + ' granitos colgados';
+  }
+
+  for (let i = 0; i < colgados; i++) dibujarAdorno(i, false);
+  actualizarContador();
+
+  $('btnAdorno').addEventListener('click', () => {
+    // Si el árbol ya estaba lleno, se vacía para volver a jugar
+    if (colgados >= espacios.length) {
+      colgados = 0; $('adornos').innerHTML = '';
+      $('arbol').classList.remove('arbol-lleno');
+      $('btnAdorno').textContent = 'Colgar mi granito';
+    } else {
+      dibujarAdorno(colgados, true);
+      colgados++;
+    }
+    try { localStorage.setItem('granitos', colgados); } catch (e) {}
+    actualizarContador();
+  });
+
+  /* ---------- 7. Abrir el regalo de la portada ---------- */
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('btnRegalo').addEventListener('click', () => {
+    $('portada').classList.add('abierto');
+    setTimeout(() => {
+      $('portada').classList.add('oculta');
+      $('invitacion').classList.add('visible');
+      $('pie').hidden = false;
+      window.scrollTo(0, 0);
+    }, reducido ? 0 : 900);
+  });
+
+  /* ---------- 8. Nieve cayendo en el canvas (se apaga con movimiento reducido) ---------- */
+  const lienzo = $('nieve');
+  const ctx = lienzo.getContext('2d');
+  let copos = [];
+  function ajustar() {
+    lienzo.width = innerWidth; lienzo.height = innerHeight;
+    const cantidad = Math.round(innerWidth / 12);
+    copos = Array.from({ length: cantidad }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: 1 + Math.random() * 3, v: 0.4 + Math.random() * 1.1, d: Math.random() * 6
+    }));
+  }
+  function nevar() {
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (const c of copos) {
+      c.y += c.v; c.d += 0.01; c.x += Math.sin(c.d) * 0.4;
+      if (c.y > lienzo.height) { c.y = -5; c.x = Math.random() * lienzo.width; }
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.283); ctx.fill();
+    }
+    if (!reducido) requestAnimationFrame(nevar);
+  }
+  ajustar(); nevar();
+  addEventListener('resize', ajustar);
+}
+</script>
+</body>
+</html>
