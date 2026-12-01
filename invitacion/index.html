@@ -64,7 +64,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--oro-claro);outline-
 .adorno{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{from{transform:scale(0)}}
 .estrella-brillo{transition:opacity .6s}
-.arbol-lleno .estrella-brillo{opacity:.55;animation:titilar 1.2s infinite}
+.arbol-lleno .estrella-brillo{opacity:.9;animation:titilar 1.2s infinite}
 
 /* Botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;font-weight:900;text-decoration:none}
@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--oro-claro);outline-
 <canvas id="nieve" aria-hidden="true"></canvas>
 
 <!-- Guirnalda de luces: se genera en el script para no repetir 12 bombillos a mano -->
-<svg class="luces" id="luces" viewBox="0 0 1080 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<svg class="luces" id="luces" viewBox="0 0 1080 70" aria-hidden="true"></svg>
 
 <!-- ============ PORTADA ============ -->
 <section class="portada" id="portada">
@@ -158,8 +158,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--oro-claro);outline-
 
     <!-- Árbol interactivo: cada clic en el botón cuelga un adorno -->
     <div class="arbol-box">
-      <svg id="arbol" viewBox="0 0 400 440" role="img" aria-label="Árbol de Navidad al que se le van colgando adornos">
-        <circle class="estrella-brillo" cx="200" cy="40" r="46" fill="#F5C451" opacity=".2"/>
+      <svg id="arbol" viewBox="0 -14 400 454" role="img" aria-label="Árbol de Navidad al que se le van colgando adornos">
+        <defs><radialGradient id="brillo"><stop offset="0" stop-color="#FFE29A" stop-opacity=".9"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient></defs>
+        <circle class="estrella-brillo" cx="200" cy="40" r="50" fill="url(#brillo)" opacity=".35"/>
         <path d="M200 58 L282 168 L118 168 Z" fill="#2E9E4F"/>
         <path d="M200 112 L314 258 L86 258 Z" fill="#1F8A42"/>
         <path d="M200 186 L346 344 L54 344 Z" fill="#17733A"/>
@@ -249,7 +250,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--oro-claro);outline-
        Por cada contacto se crea un botón "Escribir a ..." que abre WhatsApp.
      ===================================================================== */
   const DATOS = {
-    queAportar:  'Por definir (juguetes nuevos, dinero, ropa…)',
+    queAportar:  'Juguetes nuevos, dinero o ropa en buen estado',
     fechaLimite: '2026-12-15',
     donde:       'Calle 20 # 20-30',
     responsable: 'Lesly (311 431 5238) y Tito (320 721 8001)',
@@ -314,24 +315,37 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--oro-claro);outline-
     }
   });
 
-  /* ---------- 5. Guirnalda de luces: 12 bombillos sobre una curva ondulada ---------- */
+  /* ---------- 5. Guirnalda de luces: se dibuja al ancho real de la pantalla ---------- */
+  // Antes la guirnalda se escalaba y en pantallas anchas se recortaba (cable cortado y bombillos a medias).
   const colores = ['#F5C451', '#3DBE5C', '#7FD3F7', '#FFFFFF'];
   const luces = $('luces');
-  const cable = document.createElementNS(NS, 'path');
-  cable.setAttribute('d', 'M0 20 Q135 60 270 20 T540 20 T810 20 T1080 20');
-  cable.setAttribute('fill', 'none'); cable.setAttribute('stroke', '#0E3B1E'); cable.setAttribute('stroke-width', '3');
-  luces.appendChild(cable);
-  for (let i = 0; i < 12; i++) {
-    const x = 45 + i * 90;
-    // altura aproximada de la curva en ese punto (onda que baja y sube)
-    const y = 20 + 20 * Math.sin((x / 270) * Math.PI) + 12;
-    const b = document.createElementNS(NS, 'ellipse');
-    b.setAttribute('class', 'bombillo');
-    b.setAttribute('cx', x); b.setAttribute('cy', y);
-    b.setAttribute('rx', 7); b.setAttribute('ry', 11);
-    b.setAttribute('fill', colores[i % 4]);
-    luces.appendChild(b);
+  function dibujarLuces() {
+    const ancho = Math.max(320, innerWidth);
+    const onda = 270;                       // largo de cada curva del cable
+    const curva = (x) => 22 + 16 * Math.sin((x / onda) * Math.PI); // altura del cable en x
+    luces.setAttribute('viewBox', `0 0 ${ancho} 70`);
+    luces.innerHTML = '';
+    let d = 'M0 ' + curva(0);
+    for (let x = 10; x <= ancho + 10; x += 10) d += ' L' + x + ' ' + curva(x).toFixed(1);
+    const cable = document.createElementNS(NS, 'path');
+    cable.setAttribute('d', d);
+    cable.setAttribute('fill', 'none'); cable.setAttribute('stroke', '#0E3B1E'); cable.setAttribute('stroke-width', '3');
+    luces.appendChild(cable);
+    const cantidad = Math.max(4, Math.round(ancho / 90));
+    const paso = ancho / cantidad;
+    for (let i = 0; i < cantidad; i++) {
+      const x = paso / 2 + i * paso;
+      const y = curva(x) + 11;              // el bombillo cuelga justo debajo del cable
+      const b = document.createElementNS(NS, 'ellipse');
+      b.setAttribute('class', 'bombillo');
+      b.setAttribute('cx', x.toFixed(1)); b.setAttribute('cy', y.toFixed(1));
+      b.setAttribute('rx', 7); b.setAttribute('ry', 11);
+      b.setAttribute('fill', colores[i % 4]);
+      luces.appendChild(b);
+    }
   }
+  dibujarLuces();
+  addEventListener('resize', dibujarLuces);
 
   /* ---------- 6. Árbol interactivo: cada clic cuelga un adorno en un espacio libre ---------- */
   // Posiciones (x, y) dentro de los tres pisos del árbol
